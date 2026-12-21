@@ -3,6 +3,7 @@ import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { locales } from '@/i18n/dictionaries'
 import { landingSlugs } from '@/content/landing-pages'
+import { categoryPath, canonicalCategorySlug, isCategoryVisible } from '@/lib/category-paths'
 
 export const dynamic = 'force-dynamic'
 
@@ -66,10 +67,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       pagination: false,
     })
 
-    const catSlugs = new Set<number>()
-
-    // Only include categories that have at least one public product
+    const categorySlugs = new Map<string, number>()
     for (const cat of categories.docs) {
+      const slug = canonicalCategorySlug(cat.slug)
+      categorySlugs.set(slug, (categorySlugs.get(slug) ?? 0) + 1)
+    }
+
+    // Only include visible, unambiguous categories with at least one public product
+    for (const cat of categories.docs) {
+      if (!isCategoryVisible(cat) || categorySlugs.get(canonicalCategorySlug(cat.slug)) !== 1) continue
       const flowerCount = await payload.count({
         collection: 'flowers',
         where: {
@@ -78,10 +84,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         },
       })
       if (flowerCount.totalDocs > 0) {
-        catSlugs.add(cat.id)
         for (const locale of locales) {
           entries.push({
-            url: `${siteUrl}/${locale}/category/${cat.slug}`,
+            url: `${siteUrl}${categoryPath(locale, cat.slug)}`,
             changeFrequency: 'weekly',
             priority: 0.7,
           })

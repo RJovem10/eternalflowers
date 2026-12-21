@@ -7,6 +7,8 @@ import FlowerCard from '@/components/FlowerCard'
 import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { payloadLocaleOptions } from '@/lib/payload-locale'
+import { categoryPath } from '@/lib/category-paths'
+import { resolvePublicCategory } from '@/lib/resolve-public-category'
 
 export const dynamic = 'force-dynamic'
 
@@ -55,16 +57,8 @@ export default async function Catalog({
   // Redirect to the new crawlable canonical routes.
   if (sp.category) {
     const payload = await getPayload({ config })
-    const catCheck = await payload.find({
-      collection: 'categories',
-      where: { slug: { equals: sp.category } },
-      limit: 1,
-      depth: 0,
-      ...payloadLocaleOptions(locale as Locale),
-    })
-    if (catCheck.docs.length > 0) {
-      redirect(`/${locale}/category/${sp.category}`)
-    }
+    const category = await resolvePublicCategory(payload, locale as Locale, sp.category)
+    if (category) redirect(categoryPath(locale, category.slug))
   }
 
   if (sp.collection) {
