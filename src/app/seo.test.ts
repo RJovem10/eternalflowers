@@ -1,33 +1,6 @@
 import { describe, it, expect, vi } from 'vitest'
 import { computePurchaseEligibility } from '@/lib/can-purchase'
 
-// ── robots.txt (test real config shape) ────────────────
-describe('robots.txt', () => {
-  const RULES = [{ userAgent: '*', allow: '/', disallow: ['/admin', '/api'] }]
-  const SITEMAP = 'https://eternalflowers.pt/sitemap.xml'
-
-  it('allows public storefront', () => {
-    expect(RULES).toHaveLength(1)
-    expect(RULES[0].allow).toBe('/')
-  })
-
-  it('disallows /admin and /api only', () => {
-    const disallowed = RULES[0].disallow as string[]
-    expect(disallowed).toEqual(['/admin', '/api'])
-  })
-
-  it('does not block transactional pages', () => {
-    const disallowed = RULES[0].disallow as string[]
-    for (const route of ['/cart', '/checkout', '/thank-you', '/payment-result']) {
-      expect(disallowed).not.toContain(route)
-    }
-  })
-
-  it('references sitemap', () => {
-    expect(SITEMAP).toContain('sitemap.xml')
-  })
-})
-
 // ── sitemap static entries (pure logic) ────────────────
 describe('sitemap — static entries', () => {
   const LOCALES = ['pt', 'en', 'es', 'it', 'de']
