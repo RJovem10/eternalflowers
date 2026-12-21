@@ -2,6 +2,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import type { Media } from '@/payload-types'
 import Section from './Section'
+import { categoryPath, isCategoryVisible } from '@/lib/category-paths'
 
 interface CategoryData {
   id: string
@@ -31,7 +32,7 @@ function getCategoryImageUrl(image: (number | null) | Media | undefined): string
 export default function CategoriesSection({ categories, locale, dict }: CategoriesSectionProps) {
   // Filter active, sort by sortOrder, fallback to name
   const activeCategories = categories
-    .filter((cat) => cat.isActive !== false)
+    .filter(isCategoryVisible)
     .sort((a, b) => (a.sortOrder ?? 100) - (b.sortOrder ?? 100))
 
   if (activeCategories.length === 0) return null
@@ -52,7 +53,7 @@ export default function CategoriesSection({ categories, locale, dict }: Categori
           return (
             <Link
               key={cat.id}
-              href={`/${locale}/category/${cat.slug}`}
+              href={categoryPath(locale, cat.slug)}
               className="group relative bg-white text-center transition-all duration-300 border border-brand-wood/8 hover:border-brand-gold/25 hover:bg-white/80 overflow-hidden"
             >
               {/* Image area — 1:1 aspect ratio */}

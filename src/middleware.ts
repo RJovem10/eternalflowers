@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { locales, defaultLocale } from '@/i18n/dictionaries'
+import { canonicalCategorySlug, categoryPath } from '@/lib/category-paths'
 
 function getLocaleFromCookie(req: NextRequest): string | undefined {
   const cookie = req.cookies.get('NEXT_LOCALE')?.value
@@ -9,6 +10,14 @@ function getLocaleFromCookie(req: NextRequest): string | undefined {
 
 export function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl
+
+  // Redirect legacy Rings URLs before rendering, ensuring an HTTP 308.
+  const ringPath = pathname.match(/^\/(pt|en|es|it|de)\/category\/([^/]+)\/?$/)
+  if (ringPath && ringPath[2] !== 'aneis' && canonicalCategorySlug(ringPath[2]) === 'aneis') {
+    const url = req.nextUrl.clone()
+    url.pathname = categoryPath(ringPath[1], ringPath[2])
+    return NextResponse.redirect(url, 308)
+  }
 
   // ── /return-policy → rewrite interno para /pt/return-policy ──
   // O browser continua a mostrar /return-policy.

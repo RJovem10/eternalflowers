@@ -147,6 +147,12 @@ describe('CategoriesSection — image handling', () => {
     unmount2()
   })
 
+  it('uses the canonical ASCII slug for the Rings category', () => {
+    renderCategories([cat({ name: 'Anéis', slug: 'anéis' })])
+    expect(screen.getByRole('link')).toHaveAttribute('href', '/pt/category/aneis')
+    expect(screen.getByText('Anéis')).toBeInTheDocument()
+  })
+
   it('8: nome e descrição continuam a renderizar', () => {
     renderCategories([cat({ name: 'Brincos', description: 'Descrição especial' })])
     expect(screen.getByText('Brincos')).toBeInTheDocument()

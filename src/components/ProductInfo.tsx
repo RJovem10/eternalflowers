@@ -1,11 +1,13 @@
 import Link from 'next/link'
 import AddToCartButton from './AddToCartButton'
 import { computePurchaseEligibility } from '@/lib/can-purchase'
+import { categoryPath, isCategoryVisible } from '@/lib/category-paths'
 
 interface CategoryRef {
   id: number
   name: string
   slug: string
+  isActive?: boolean | null
 }
 
 interface CollectionRef {
@@ -75,7 +77,7 @@ export default function ProductInfo({
   const catName =
     category && typeof category !== 'number' ? category.name : null
   const catSlug =
-    category && typeof category !== 'number' ? category.slug : null
+    category && typeof category !== 'number' && isCategoryVisible(category) ? category.slug : null
   const colRefs: { name: string; slug: string }[] =
     collections
       ?.filter((c): c is CollectionRef => typeof c !== 'number')
@@ -108,7 +110,7 @@ export default function ProductInfo({
       <div className="mt-7 flex flex-wrap gap-2">
         {catName && catSlug && (
           <Link
-            href={`/${locale}/category/${catSlug}`}
+            href={categoryPath(locale, catSlug)}
             className="border border-brand-wood/10 bg-brand-wood/5 px-3 py-1.5 text-xs text-brand-wood transition-colors duration-300 hover:border-brand-gold/30 hover:text-brand-gold-dark"
           >
             {catName}

@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { notFound } from 'next/navigation'
+import { notFound, permanentRedirect } from 'next/navigation'
 import type { Metadata } from 'next'
 import { getPayload } from 'payload'
 import config from '@/payload.config'
@@ -7,6 +7,8 @@ import { getDictionary, locales, defaultLocale } from '@/i18n/dictionaries'
 import type { Locale } from '@/i18n/dictionaries'
 import { payloadLocaleOptions, payloadLocaleWithoutFallback } from '@/lib/payload-locale'
 import FlowerCard from '@/components/FlowerCard'
+import { canonicalCategorySlug, categoryPath } from '@/lib/category-paths'
+import { resolvePublicCategory } from '@/lib/resolve-public-category'
 
 export const dynamic = 'force-dynamic'
 
@@ -41,26 +43,17 @@ export async function generateMetadata({
 
   try {
     const payload = await getPayload({ config })
-    const catResult = await payload.find({
-      collection: 'categories',
-      where: { slug: { equals: slug } },
-      limit: 1,
-      depth: 0,
-      ...payloadLocaleOptions(locale as Locale),
-    })
-
-    const cat = catResult.docs[0]
+    const cat = await resolvePublicCategory(payload, locale as Locale, slug)
     if (!cat) return {}
 
     // Check if a genuine localized description exists (without PT fallback)
-    const catRaw = await payload.find({
+    const catRaw = await payload.findByID({
       collection: 'categories',
-      where: { slug: { equals: slug } },
-      limit: 1,
+      id: cat.id,
       depth: 0,
       ...payloadLocaleWithoutFallback(locale as Locale),
     })
-    const localizedDesc = catRaw.docs[0]?.description || null
+    const localizedDesc = catRaw?.description || null
 
     const title = `${cat.name} — Eternal Flowers Portugal`
     const fallbackFn = categoryFallbackDescriptions[locale]
@@ -70,21 +63,21 @@ export async function generateMetadata({
 
     const languages: Record<string, string> = {}
     for (const l of locales) {
-      languages[l] = `${siteUrl}/${l}/category/${slug}`
+      languages[l] = `${siteUrl}${categoryPath(l, cat.slug)}`
     }
-    languages['x-default'] = `${siteUrl}/${defaultLocale}/category/${slug}`
+    languages['x-default'] = `${siteUrl}${categoryPath(defaultLocale, cat.slug)}`
 
     return {
       title,
       description,
       alternates: {
-        canonical: `${siteUrl}/${locale}/category/${slug}`,
+        canonical: `${siteUrl}${categoryPath(locale, cat.slug)}`,
         languages,
       },
       openGraph: {
         title: `${cat.name} — Eternal Flowers Portugal`,
         description,
-        url: `${siteUrl}/${locale}/category/${slug}`,
+        url: `${siteUrl}${categoryPath(locale, cat.slug)}`,
       },
       robots: { index: true, follow: true },
     }
@@ -102,17 +95,11 @@ export default async function CategoryPage({
   const dict = getDictionary(locale)
   const payload = await getPayload({ config })
 
-  // Look up category by slug
-  const catResult = await payload.find({
-    collection: 'categories',
-    where: { slug: { equals: slug } },
-    limit: 1,
-    depth: 0,
-    ...payloadLocaleOptions(locale as Locale),
-  })
-
-  const category = catResult.docs[0]
+  const category = await resolvePublicCategory(payload, locale as Locale, slug)
   if (!category) notFound()
+  if (canonicalCategorySlug(category.slug) === 'aneis' && slug !== 'aneis') {
+    permanentRedirect(categoryPath(locale, category.slug))
+  }
 
   // Load flowers belonging to this category (only public)
   const flowers = await payload.find({
