@@ -382,7 +382,7 @@ describe('Catalog Assistant API — Products (flowers)', () => {
   const updateCalls = mockPayload.update.mock.calls
   const enCall = updateCalls.find((c: any) => c[0]?.locale === 'en')
   expect(enCall).toBeDefined()
-  expect(enCall[0].data.story).toBe('Story in English')
+  expect(enCall?.[0].data.story).toBe('Story in English')
   })
 
   it('PATCH /products/:id com story localizada', async () => {

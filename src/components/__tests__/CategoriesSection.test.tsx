@@ -36,29 +36,35 @@ const BASE_DICT = {
   categoriesSubtitle: 'Explora as nossas peças',
 }
 
-type CategoryOverrides = Record<string, any>
+type CategoryData = React.ComponentProps<typeof CategoriesSection>['categories'][number]
+type CategoryOverrides = Partial<CategoryData>
 
-function renderCategories(categories: CategoryOverrides[] = [], locale = 'pt', dict = BASE_DICT) {
+function renderCategories(categories: CategoryData[] = [], locale = 'pt', dict = BASE_DICT) {
   return render(<CategoriesSection categories={categories} locale={locale} dict={dict} />)
 }
 
 // ─── HELPERS ────────────────────────────────────────
+const mediaMetadata = { id: 1, createdAt: '2026-01-01T00:00:00.000Z', updatedAt: '2026-01-01T00:00:00.000Z' }
+
 const makeMediaCard = (url: string) => ({
+  ...mediaMetadata,
   url: 'https://cdn.eternalflowers.pt/full.jpg',
   sizes: { card: { url }, thumbnail: { url: 'https://cdn.eternalflowers.pt/thumb.jpg' } },
 })
 
 const makeMediaNoCard = (url: string) => ({
+  ...mediaMetadata,
   url,
   sizes: { thumbnail: { url: 'https://cdn.eternalflowers.pt/thumb.jpg' } },
 })
 
 const makeMediaNoUrl = () => ({
+  ...mediaMetadata,
   url: null,
   sizes: { card: { url: null } },
 })
 
-const defaultCat: CategoryOverrides = {
+const defaultCat: CategoryData = {
   id: '1',
   name: 'Brincos',
   slug: 'brincos',
@@ -68,7 +74,7 @@ const defaultCat: CategoryOverrides = {
   isActive: true,
 }
 
-function cat(overrides: CategoryOverrides = {}): CategoryOverrides {
+function cat(overrides: CategoryOverrides = {}): CategoryData {
   return { ...defaultCat, ...overrides }
 }
 
